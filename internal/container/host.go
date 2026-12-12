@@ -26,6 +26,7 @@ type Host struct {
 	Load5            float64  `json:"load5,omitempty"`
 	Load15           float64  `json:"load15,omitempty"`
 	Uptime           uint64   `json:"uptime,omitempty"`
+	Temperature      float64  `json:"temperature,omitempty"`
 	DiskTotal        uint64   `json:"diskTotal,omitempty"`
 	DiskFree         uint64   `json:"diskFree,omitempty"`
 	Disks            []Disk   `json:"disks,omitempty"`
@@ -72,7 +73,8 @@ type HostMetrics struct {
 	Load1     float64
 	Load5     float64
 	Load15    float64
-	Uptime    uint64
+	Uptime      uint64
+	Temperature float64
 	DiskTotal uint64
 	DiskFree  uint64
 	// Disks are the extra drives an operator opted into by mounting them under
@@ -133,6 +135,7 @@ func (h *Host) ApplyHostMetrics(m HostMetrics, metricsAvailable bool) {
 	h.MetricsAvailable = metricsAvailable
 	h.Load1, h.Load5, h.Load15 = m.Load1, m.Load5, m.Load15
 	h.Uptime = m.Uptime
+	h.Temperature = m.Temperature
 	h.DiskTotal, h.DiskFree = m.DiskTotal, m.DiskFree
 	h.Disks = m.Disks
 	h.Reclaimable = m.Reclaimable

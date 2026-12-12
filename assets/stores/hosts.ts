@@ -8,6 +8,7 @@ export type Host = {
   load5?: number;
   load15?: number;
   uptime?: number;
+  temperature?: number;
   diskTotal?: number;
   diskFree?: number;
   // extra drives mounted under /host/disks/<name>; diskTotal/diskFree stay Docker's own

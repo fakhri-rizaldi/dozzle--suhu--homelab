@@ -122,6 +122,7 @@ func ReadHostMetrics(dockerRootDir string, docker bool) (HostMetrics, bool) {
 	if up, err := readUptime(proc + "/uptime"); err == nil {
 		m.Uptime = up
 	}
+	m.Temperature = readHostTemperature()
 	return m, true
 }
 
@@ -154,6 +155,40 @@ func readUptime(path string) (uint64, error) {
 		return 0, err
 	}
 	return uint64(secs), nil
+}
+
+// readHostTemperature reads the highest valid CPU/thermal zone temperature in Celsius
+// from /sys/class/thermal/thermal_zone*/temp (or /host/sys/... when containerized).
+func readHostTemperature() float64 {
+	patterns := []string{
+		filepath.Join(hostRoot(), "sys/class/thermal/thermal_zone*/temp"),
+		"/sys/class/thermal/thermal_zone*/temp",
+	}
+	var maxTemp float64
+	for _, pattern := range patterns {
+		matches, err := filepath.Glob(pattern)
+		if err != nil || len(matches) == 0 {
+			continue
+		}
+		for _, path := range matches {
+			raw, err := os.ReadFile(path)
+			if err != nil {
+				continue
+			}
+			milli, err := strconv.ParseFloat(strings.TrimSpace(string(raw)), 64)
+			if err != nil {
+				continue
+			}
+			c := milli / 1000.0
+			if c > 0 && c < 150 && c > maxTemp {
+				maxTemp = c
+			}
+		}
+		if maxTemp > 0 {
+			return maxTemp
+		}
+	}
+	return 0
 }
 
 // readDisks reads each folder under root as one drive, named after the folder and

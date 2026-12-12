@@ -619,6 +619,7 @@ type hostMetricsEvent struct {
 	Load5            float64 `json:"load5"`
 	Load15           float64 `json:"load15"`
 	Uptime           uint64  `json:"uptime"`
+	Temperature      float64 `json:"temperature"`
 	DiskTotal        uint64  `json:"diskTotal"`
 	DiskFree         uint64  `json:"diskFree"`
 	// Always an array, never null, so a drive that was unmounted clears.
@@ -639,6 +640,7 @@ func newHostMetricsEvent(host container.Host) hostMetricsEvent {
 		Load5:            host.Load5,
 		Load15:           host.Load15,
 		Uptime:           host.Uptime,
+		Temperature:      host.Temperature,
 		DiskTotal:        host.DiskTotal,
 		DiskFree:         host.DiskFree,
 		Disks:            disks,
@@ -652,5 +654,5 @@ func newHostMetricsEvent(host container.Host) hostMetricsEvent {
 // metricsAvailable is not the whole story. Reclaimable comes from the engine API,
 // so it counts on its own too.
 func hostHasMetrics(host container.Host) bool {
-	return host.MetricsAvailable || host.DiskTotal > 0 || len(host.Disks) > 0 || host.Reclaimable != nil
+	return host.MetricsAvailable || host.DiskTotal > 0 || len(host.Disks) > 0 || host.Reclaimable != nil || host.Temperature > 0
 }

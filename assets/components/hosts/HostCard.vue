@@ -129,7 +129,7 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-3" v-else-if="stats">
+    <div class="grid gap-3" :class="host.temperature ? 'grid-cols-3' : 'grid-cols-2'" v-else-if="stats">
       <MetricCard
         ref="cpuCard"
         :icon="PhCpu"
@@ -157,6 +157,21 @@
         text-class="text-secondary"
         bar-class="text-secondary"
         :formatValue="(value) => formatBytes(value, { decimals: 1 })"
+      />
+
+      <MetricCard
+        v-if="host.temperature"
+        :icon="PhThermometer"
+        label="Temp"
+        capacity="°C"
+        :value="host.temperature"
+        :chartData="tempHistory"
+        :sample-interval="SAMPLE_INTERVAL"
+        :sampled-from="sampledFrom"
+        :chart-max="100"
+        text-class="text-warning"
+        bar-class="text-warning"
+        :formatValue="(value) => `${value.toFixed(1)}°C`"
       />
     </div>
 
@@ -192,6 +207,7 @@ import { sessionHost } from "@/composable/app/storage";
 import { Container } from "@/models/Container";
 import PhCpu from "~icons/ph/cpu";
 import PhMemory from "~icons/ph/memory";
+import PhThermometer from "~icons/ph/thermometer";
 import PhHardDrives from "~icons/ph/hard-drives";
 
 const props = defineProps<{
@@ -259,6 +275,12 @@ const memHistory = computed(() =>
     // Against the host's memory, so the bars read as how full it is.
     percent: props.host.memTotal ? (stat.totalMemUsage / props.host.memTotal) * 100 : 0,
     value: stat.totalMemUsage,
+  })),
+);
+const tempHistory = computed(() =>
+  history.value.map(() => ({
+    percent: Math.min(props.host.temperature ?? 0, 100),
+    value: props.host.temperature ?? 0,
   })),
 );
 
