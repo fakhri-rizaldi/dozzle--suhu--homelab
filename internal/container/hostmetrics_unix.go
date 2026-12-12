@@ -161,7 +161,7 @@ func readUptime(path string) (uint64, error) {
 // from /sys/class/thermal/thermal_zone*/temp (or /host/sys/... when containerized).
 func readHostTemperature() float64 {
 	patterns := []string{
-		filepath.Join(hostRoot(), "sys/class/thermal/thermal_zone*/temp"),
+		filepath.Join(hostRoot, "sys/class/thermal/thermal_zone*/temp"),
 		"/sys/class/thermal/thermal_zone*/temp",
 	}
 	var maxTemp float64
